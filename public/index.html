@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PorLeer</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #111a2e; color: #eef; max-width: 480px; margin: auto; padding: 16px; }
+    input, button { width: 100%; box-sizing: border-box; padding: 12px; margin-bottom: 8px; border-radius: 8px; border: 0; font-size: 16px; }
+    button { background: #4f7cff; color: #fff; cursor: pointer; }
+    li { list-style: none; background: #1c2842; padding: 12px; border-radius: 8px; margin-bottom: 8px; }
+    ul { padding: 0; }
+  </style>
+</head>
+<body>
+  <h1>PorLeer</h1>
+  <form id="formulario">
+    <input name="titulo" placeholder="Título del proyecto" maxlength="150" required>
+    <input name="curso" placeholder="Curso" maxlength="80">
+    <input name="fecha_entrega" type="date" required>
+    <button>Agregar</button>
+  </form>
+  <p id="aviso"></p>
+  <ul id="lista"></ul>
+
+  <h2>Por leer</h2>
+  <form id="formLectura">
+    <input name="titulo" placeholder="Título del artículo o ensayo" maxlength="200" required>
+    <input name="url" type="url" placeholder="Enlace (https://...)" maxlength="1000" required>
+    <button>Guardar lectura</button>
+  </form>
+  <ul id="lecturas"></ul>
+
+  <script>
+    const formulario = document.getElementById('formulario');
+    const lista = document.getElementById('lista');
+    const aviso = document.getElementById('aviso');
+
+    async function cargar() {
+      const respuesta = await fetch('/api/proyectos');
+      if (!respuesta.ok) { aviso.textContent = 'No se pudo cargar la lista'; return; }
+      const proyectos = await respuesta.json();
+      lista.replaceChildren(...proyectos.map(p => {
+        const item = document.createElement('li');
+        const fecha = p.fecha_entrega.slice(0, 10).split('-').reverse().join('/');
+        item.textContent = `${p.titulo} · ${p.curso || 'Sin curso'} · entrega ${fecha}`;
+        return item;
+      }));
+    }
+
+    formulario.addEventListener('submit', async evento => {
+      evento.preventDefault();
+      const respuesta = await fetch('/api/proyectos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(formulario)))
+      });
+      aviso.textContent = respuesta.ok ? '' : 'No se pudo guardar';
+      if (respuesta.ok) { formulario.reset(); cargar(); }
+    });
+
+    const formLectura = document.getElementById('formLectura');
+
+    async function cargarLecturas() {
+      const respuesta = await fetch('/api/lecturas');
+      if (!respuesta.ok) { aviso.textContent = 'No se pudieron cargar las lecturas'; return; }
+      const datos = await respuesta.json();
+      document.getElementById('lecturas').replaceChildren(...datos.map(l => {
+        const item = document.createElement('li');
+        const enlace = document.createElement('a');
+        enlace.href = l.url;
+        enlace.target = '_blank';
+        enlace.textContent = l.titulo;
+        enlace.style.color = '#9bb8ff';
+        const boton = document.createElement('button');
+        boton.textContent = l.leida ? '✓ Leída (desmarcar)' : 'Marcar como leída';
+        boton.style.marginTop = '8px';
+        boton.onclick = async () => {
+          await fetch(`/api/lecturas/${l.id}`, { method: 'PATCH' });
+          cargarLecturas();
+        };
+        item.append(enlace, boton);
+        return item;
+      }));
+    }
+
+    formLectura.addEventListener('submit', async evento => {
+      evento.preventDefault();
+      const respuesta = await fetch('/api/lecturas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(formLectura)))
+      });
+      aviso.textContent = respuesta.ok ? '' : 'No se pudo guardar la lectura';
+      if (respuesta.ok) { formLectura.reset(); cargarLecturas(); }
+    });
+
+    cargarLecturas();
+    cargar();
+  </script>
+</body>
+</html>
