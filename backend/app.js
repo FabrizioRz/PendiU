@@ -26,7 +26,7 @@ function createApp({ db, sessionSecret, production = process.env.NODE_ENV === 'p
         defaultSrc: ["'self'"],
         baseUri: ["'self'"],
         connectSrc: ["'self'"],
-        fontSrc: ["'self'"],
+        fontSrc: ["'self'", 'https://cdn.jsdelivr.net'],
         formAction: ["'self'"],
         frameAncestors: ["'none'"],
         imgSrc: ["'self'", 'data:'],

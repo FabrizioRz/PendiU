@@ -21,13 +21,30 @@ async function dashboard(req, res) {
      FROM app_readings WHERE user_id = ?`,
     [userId]
   );
-  const [dueRows] = await db.execute(
+  const [dueTotals] = await db.execute(
+    `SELECT
+       COALESCE(SUM(status <> 'delivered' AND due_date >= CURRENT_DATE
+         AND due_date <= DATE_ADD(CURRENT_DATE, INTERVAL 7 DAY)), 0) AS upcoming,
+       COALESCE(SUM(status <> 'delivered' AND due_date < CURRENT_DATE), 0) AS overdue
+     FROM app_projects WHERE user_id = ?`,
+    [userId]
+  );
+  const [overdueRows] = await db.execute(
     `SELECT id, title, course, due_date AS dueDate, priority, status,
-       (due_date < CURRENT_DATE) AS overdue
+       TRUE AS overdue
+     FROM app_projects
+     WHERE user_id = ? AND status <> 'delivered' AND due_date < CURRENT_DATE
+     ORDER BY due_date DESC, id DESC LIMIT 4`,
+    [userId]
+  );
+  const [upcomingRows] = await db.execute(
+    `SELECT id, title, course, due_date AS dueDate, priority, status,
+       FALSE AS overdue
      FROM app_projects
      WHERE user_id = ? AND status <> 'delivered'
+       AND due_date >= CURRENT_DATE
        AND due_date <= DATE_ADD(CURRENT_DATE, INTERVAL 7 DAY)
-     ORDER BY due_date ASC, id DESC LIMIT 10`,
+     ORDER BY due_date ASC, id DESC LIMIT 6`,
     [userId]
   );
 
@@ -46,10 +63,14 @@ async function dashboard(req, res) {
       pending: numberOrZero(readings.pending),
       read: numberOrZero(readings.readCount)
     },
-    due: dueRows.map(row => ({
-      ...serializeProject(row),
-      overdue: Boolean(row.overdue)
-    }))
+    dueSummary: {
+      upcoming: numberOrZero((dueTotals[0] || {}).upcoming),
+      overdue: numberOrZero((dueTotals[0] || {}).overdue)
+    },
+    due: [
+      ...overdueRows.map(row => ({ ...serializeProject(row), overdue: true })),
+      ...upcomingRows.map(row => ({ ...serializeProject(row), overdue: false }))
+    ]
   });
 }
 
@@ -87,6 +108,7 @@ async function analytics(req, res) {
       `SELECT DATE_FORMAT(due_date, '%Y-%m') AS month, COUNT(*) AS count
        FROM app_projects
        WHERE user_id = ? AND due_date >= DATE_FORMAT(DATE_SUB(CURRENT_DATE, INTERVAL 5 MONTH), '%Y-%m-01')
+         AND due_date < DATE_ADD(DATE_FORMAT(CURRENT_DATE, '%Y-%m-01'), INTERVAL 1 MONTH)
        GROUP BY DATE_FORMAT(due_date, '%Y-%m') ORDER BY month`,
       [userId]
     ),

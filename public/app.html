@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8ff">
+  <meta name="description" content="Tu panel personal de proyectos, lecturas y entregas.">
+  <title>Mi espacio — PendiU</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js" defer></script>
+  <script src="/js/theme.js" defer></script>
+  <script src="/js/api.js" defer></script>
+  <script src="/componentes/ui.js" defer></script>
+  <script src="/js/app.js" defer></script>
+</head>
+<body class="workspace-page">
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Menú principal">
+      <a class="brand sidebar-brand" href="/" aria-label="PendiU, inicio">
+        <span class="brand-mark" aria-hidden="true">P</span><span>PendiU</span>
+      </a>
+      <p class="sidebar-label">ESPACIO DE ESTUDIO</p>
+      <nav class="sidebar-nav" aria-label="Secciones">
+        <button class="nav-item is-active" type="button" data-view="dashboard"><span class="nav-icon" aria-hidden="true">⌂</span>Resumen</button>
+        <button class="nav-item" type="button" data-view="projects"><span class="nav-icon" aria-hidden="true">▣</span>Proyectos<span class="nav-count" id="nav-project-count">0</span></button>
+        <button class="nav-item" type="button" data-view="readings"><span class="nav-icon" aria-hidden="true">▤</span>Lecturas</button>
+        <button class="nav-item" type="button" data-view="calendar"><span class="nav-icon" aria-hidden="true">▦</span>Calendario</button>
+        <button class="nav-item" type="button" data-view="analytics"><span class="nav-icon" aria-hidden="true">◒</span>Estadísticas</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-tip"><span class="tip-spark" aria-hidden="true">✦</span><strong>Un paso a la vez</strong><p>El progreso constante también cuenta.</p></div>
+        <button class="profile-nav" type="button" data-view="profile">
+          <span class="avatar" id="sidebar-avatar">P</span>
+          <span class="profile-nav-copy"><strong id="sidebar-name">Mi perfil</strong><small>Ver mi cuenta</small></span>
+          <span class="profile-chevron" aria-hidden="true">›</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="app-topbar">
+        <div class="breadcrumb"><span>Mi espacio</span><span aria-hidden="true">/</span><strong id="current-section-label">Resumen</strong></div>
+        <div class="topbar-actions">
+          <span class="today-label" id="today-label"></span>
+          <button class="icon-button theme-toggle" type="button" aria-label="Cambiar tema" title="Cambiar tema"></button>
+          <button class="topbar-profile" id="topbar-profile" type="button" data-view="profile" aria-label="Abrir perfil">
+            <span class="avatar" id="topbar-avatar">P</span><span id="topbar-name">Perfil</span><span aria-hidden="true">⌄</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace-content" id="workspace-main">
+        <section class="view-panel is-visible" id="view-dashboard" aria-labelledby="dashboard-title">
+          <div class="welcome-row">
+            <div><p class="eyebrow" id="welcome-date">TU ESPACIO DE ESTUDIO</p><h1 id="dashboard-title">Hola <span id="welcome-name"></span>, ¿qué te gustaría avanzar?</h1><p class="view-subtitle">Aquí tienes una mirada amable a lo que sigue.</p></div>
+            <button class="button button-primary" type="button" data-action="new-project"><span aria-hidden="true">＋</span> Nuevo proyecto</button>
+          </div>
+          <div class="summary-grid" id="summary-cards" aria-live="polite">
+            <article class="summary-card"><span class="summary-icon summary-icon-blue" aria-hidden="true">▣</span><div><p>Proyectos activos</p><strong class="summary-value" id="summary-active">—</strong><small>En proceso o pendientes</small></div></article>
+            <article class="summary-card"><span class="summary-icon summary-icon-orange" aria-hidden="true">◷</span><div><p>Próximas entregas</p><strong class="summary-value" id="summary-due">—</strong><small>En los siguientes 7 días</small></div></article>
+            <article class="summary-card"><span class="summary-icon summary-icon-red" aria-hidden="true">!</span><div><p>Entregas vencidas</p><strong class="summary-value" id="summary-overdue">—</strong><small>Para atender cuando puedas</small></div></article>
+            <article class="summary-card"><span class="summary-icon summary-icon-violet" aria-hidden="true">▤</span><div><p>Lecturas pendientes</p><strong class="summary-value" id="summary-readings">—</strong><small>Guardadas para más tarde</small></div></article>
+          </div>
+          <div class="dashboard-grid">
+            <section class="content-card due-card">
+              <div class="card-heading"><div><p class="eyebrow">PARA TENER PRESENTE</p><h2>Lo que viene</h2></div><button class="text-button" type="button" data-view="projects">Ver proyectos <span aria-hidden="true">→</span></button></div>
+              <div id="due-list" class="due-list" aria-live="polite"></div>
+            </section>
+            <section class="content-card quick-card">
+              <div class="card-heading"><div><p class="eyebrow">UN BUEN COMIENZO</p><h2>Acceso rápido</h2></div></div>
+              <button class="quick-action" type="button" data-action="new-project"><span class="quick-action-icon blue">＋</span><span><strong>Anotar un proyecto</strong><small>Agrega curso y fecha de entrega</small></span><span class="quick-arrow">→</span></button>
+              <button class="quick-action" type="button" data-action="new-reading"><span class="quick-action-icon violet">▤</span><span><strong>Guardar una lectura</strong><small>Conserva un artículo o recurso</small></span><span class="quick-arrow">→</span></button>
+              <button class="quick-action" type="button" data-view="calendar"><span class="quick-action-icon amber">▦</span><span><strong>Mirar el calendario</strong><small>Revisa el mes de un vistazo</small></span><span class="quick-arrow">→</span></button>
+            </section>
+          </div>
+          <section class="content-card chart-preview-card">
+            <div class="card-heading"><div><p class="eyebrow">TU AVANCE</p><h2>Un semestre en movimiento</h2></div><button class="text-button" type="button" data-view="analytics">Ver estadísticas <span aria-hidden="true">→</span></button></div>
+            <div class="mini-chart-wrap"><canvas id="dashboard-chart" role="img" aria-label="Gráfica de proyectos por estado"></canvas></div>
+          </section>
+        </section>
+
+        <section class="view-panel" id="view-projects" aria-labelledby="projects-title" hidden>
+          <div class="view-heading"><div><p class="eyebrow">PLANIFICA LO QUE SIGUE</p><h1 id="projects-title">Proyectos</h1><p class="view-subtitle">Cada entrega comienza con un primer paso.</p></div><button class="button button-primary" type="button" data-action="new-project"><span aria-hidden="true">＋</span> Nuevo proyecto</button></div>
+          <section class="content-card filters-card" aria-label="Buscar y filtrar proyectos">
+            <label class="search-field"><span aria-hidden="true">⌕</span><input id="project-search" type="search" placeholder="Buscar un proyecto…" maxlength="100" aria-label="Buscar proyectos"></label>
+            <label class="filter-field"><span class="sr-only">Curso</span><select id="project-course-filter" aria-label="Filtrar por curso"><option value="">Todos los cursos</option></select></label>
+            <label class="filter-field"><span class="sr-only">Estado</span><select id="project-status-filter" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option value="pending">Pendiente</option><option value="in_progress">En proceso</option><option value="delivered">Entregado</option></select></label>
+            <label class="filter-field"><span class="sr-only">Desde</span><input id="project-from-filter" type="date" aria-label="Desde la fecha"></label>
+            <label class="filter-field"><span class="sr-only">Hasta</span><input id="project-to-filter" type="date" aria-label="Hasta la fecha"></label>
+          </section>
+          <div id="projects-list" class="project-list" aria-live="polite"></div>
+        </section>
+
+        <section class="view-panel" id="view-readings" aria-labelledby="readings-title" hidden>
+          <div class="view-heading"><div><p class="eyebrow">GUARDA LO QUE TE INSPIRA</p><h1 id="readings-title">Lecturas</h1><p class="view-subtitle">Recursos útiles, listos para cuando tengas un momento.</p></div><button class="button button-primary" type="button" data-action="new-reading"><span aria-hidden="true">＋</span> Guardar lectura</button></div>
+          <section class="content-card filters-card" aria-label="Buscar y filtrar lecturas">
+            <label class="search-field"><span aria-hidden="true">⌕</span><input id="reading-search" type="search" placeholder="Buscar por título o etiqueta…" maxlength="100" aria-label="Buscar lecturas"></label>
+            <label class="filter-field"><span class="sr-only">Estado de lectura</span><select id="reading-status-filter" aria-label="Filtrar por estado"><option value="">Todas las lecturas</option><option value="pending">Pendientes</option><option value="read">Leídas</option></select></label>
+            <label class="filter-field"><span class="sr-only">Proyecto</span><select id="reading-project-filter" aria-label="Filtrar por proyecto"><option value="">Todos los proyectos</option></select></label>
+          </section>
+          <div id="readings-list" class="reading-grid" aria-live="polite"></div>
+        </section>
+
+        <section class="view-panel" id="view-calendar" aria-labelledby="calendar-title" hidden>
+          <div class="view-heading"><div><p class="eyebrow">MIRA EL MES CON CALMA</p><h1 id="calendar-title">Calendario</h1><p class="view-subtitle">Tus fechas de entrega, distribuidas en el mes.</p></div><button class="button button-primary" type="button" data-action="new-project"><span aria-hidden="true">＋</span> Añadir entrega</button></div>
+          <section class="content-card calendar-card">
+            <div class="calendar-toolbar"><button class="icon-button" id="calendar-prev" type="button" aria-label="Mes anterior">‹</button><h2 id="calendar-month-label"></h2><button class="icon-button" id="calendar-next" type="button" aria-label="Mes siguiente">›</button><button class="text-button calendar-today" id="calendar-today" type="button">Hoy</button></div>
+            <div class="calendar-grid" id="calendar-grid" role="group" aria-label="Calendario mensual"></div>
+            <div class="calendar-legend"><span><i class="legend-dot legend-pending"></i>Pendiente</span><span><i class="legend-dot legend-progress"></i>En proceso</span><span><i class="legend-dot legend-delivered"></i>Entregado</span></div>
+          </section>
+          <section class="content-card calendar-day-card" id="calendar-day-card" hidden><p class="eyebrow">ENTREGAS DEL DÍA</p><h2 id="calendar-day-title"></h2><div id="calendar-day-list"></div></section>
+        </section>
+
+        <section class="view-panel" id="view-analytics" aria-labelledby="analytics-title" hidden>
+          <div class="view-heading"><div><p class="eyebrow">UN POCO DE PERSPECTIVA</p><h1 id="analytics-title">Estadísticas</h1><p class="view-subtitle">Un resumen visual construido con tus proyectos y lecturas.</p></div><button class="icon-button" id="refresh-analytics" type="button" aria-label="Actualizar estadísticas" title="Actualizar">↻</button></div>
+          <div id="analytics-grid" class="analytics-grid">
+            <section class="content-card analytics-card"><div class="card-heading"><div><p class="eyebrow">PROYECTOS</p><h2>Por estado</h2></div></div><div class="chart-container"><canvas id="status-chart" role="img" aria-label="Proyectos por estado"></canvas></div></section>
+            <section class="content-card analytics-card"><div class="card-heading"><div><p class="eyebrow">FECHAS DE ENTREGA</p><h2>Por mes</h2></div></div><div class="chart-container"><canvas id="monthly-chart" role="img" aria-label="Entregas por mes"></canvas></div></section>
+            <section class="content-card analytics-card"><div class="card-heading"><div><p class="eyebrow">CURSOS</p><h2>Carga por curso</h2></div></div><div class="chart-container"><canvas id="course-chart" role="img" aria-label="Proyectos por curso"></canvas></div></section>
+            <section class="content-card analytics-card"><div class="card-heading"><div><p class="eyebrow">LECTURAS</p><h2>Tu avance</h2></div></div><div class="chart-container"><canvas id="reading-chart" role="img" aria-label="Lecturas leídas y pendientes"></canvas></div></section>
+          </div>
+        </section>
+
+        <section class="view-panel" id="view-profile" aria-labelledby="profile-title" hidden>
+          <div class="view-heading"><div><p class="eyebrow">TU ESPACIO PERSONAL</p><h1 id="profile-title">Perfil</h1><p class="view-subtitle">Mantén tus datos al día y ajusta tu espacio.</p></div></div>
+          <div class="profile-layout">
+            <section class="content-card profile-card">
+              <div class="profile-card-heading"><span class="avatar avatar-large" id="profile-avatar">P</span><div><h2 id="profile-display-name">Mi perfil</h2><p id="profile-display-email"></p></div></div>
+              <form id="profile-form" class="stacked-form">
+                <label for="profile-name">Nombre</label><input id="profile-name" name="name" type="text" maxlength="80" required>
+                <label for="profile-email">Correo electrónico</label><input id="profile-email" name="email" type="email" maxlength="254" required>
+                <p id="profile-message" class="form-message" role="status" aria-live="polite" hidden></p>
+                <button class="button button-primary" type="submit">Guardar cambios</button>
+              </form>
+            </section>
+            <section class="content-card preferences-card">
+              <p class="eyebrow">PREFERENCIAS</p><h2>Tu comodidad importa</h2>
+              <div class="preference-row"><span><strong>Apariencia</strong><small>Elige el tema de tu espacio</small></span><button class="button button-outline theme-toggle" type="button">Cambiar tema</button></div>
+              <div class="preference-row"><span><strong>Sesión</strong><small>Cierra el acceso en este dispositivo</small></span><button class="button button-outline button-danger-outline" id="logout-button" type="button">Cerrar sesión</button></div>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <nav class="mobile-nav" aria-label="Navegación inferior">
+        <button class="nav-item is-active" type="button" data-view="dashboard"><span class="nav-icon" aria-hidden="true">⌂</span><small>Inicio</small></button>
+        <button class="nav-item" type="button" data-view="projects"><span class="nav-icon" aria-hidden="true">▣</span><small>Proyectos</small></button>
+        <button class="nav-item" type="button" data-view="readings"><span class="nav-icon" aria-hidden="true">▤</span><small>Lecturas</small></button>
+        <button class="nav-item" type="button" data-view="calendar"><span class="nav-icon" aria-hidden="true">▦</span><small>Calendario</small></button>
+        <button class="nav-item" type="button" data-view="analytics"><span class="nav-icon" aria-hidden="true">◒</span><small>Gráficas</small></button>
+      </nav>
+    </div>
+  </div>
+
+  <dialog class="editor-dialog" id="project-dialog" aria-labelledby="project-dialog-title">
+    <form method="dialog" class="dialog-close-form"><button class="icon-button" aria-label="Cerrar">×</button></form>
+    <div class="dialog-heading"><p class="eyebrow">PLANIFICA TU SIGUIENTE PASO</p><h2 id="project-dialog-title">Nuevo proyecto</h2><p>Añade los detalles para tener todo a mano.</p></div>
+    <form id="project-form" class="stacked-form">
+      <input type="hidden" name="id">
+      <label for="project-title-input">Nombre del proyecto</label><input id="project-title-input" name="title" maxlength="150" required placeholder="Ej. Ensayo final">
+      <label for="project-course-input">Curso</label><input id="project-course-input" name="course" maxlength="80" placeholder="Ej. Literatura">
+      <label for="project-date-input">Fecha de entrega</label><input id="project-date-input" name="dueDate" type="date" required>
+      <div class="form-row"><div><label for="project-priority-input">Prioridad</label><select id="project-priority-input" name="priority"><option value="low">Tranquila</option><option value="medium" selected>Normal</option><option value="high">Alta</option></select></div><div><label for="project-state-input">Estado</label><select id="project-state-input" name="status"><option value="pending">Pendiente</option><option value="in_progress">En proceso</option><option value="delivered">Entregado</option></select></div></div>
+      <p class="form-message" id="project-form-message" role="status" aria-live="polite" hidden></p>
+      <div class="dialog-actions"><button class="button button-outline" type="button" data-action="close-dialog">Cancelar</button><button class="button button-primary" type="submit"><span class="button-label">Guardar proyecto</span><span class="button-spinner" aria-hidden="true"></span></button></div>
+    </form>
+  </dialog>
+
+  <dialog class="editor-dialog" id="reading-dialog" aria-labelledby="reading-dialog-title">
+    <form method="dialog" class="dialog-close-form"><button class="icon-button" aria-label="Cerrar">×</button></form>
+    <div class="dialog-heading"><p class="eyebrow">GUARDA UNA IDEA</p><h2 id="reading-dialog-title">Nueva lectura</h2><p>Agrega un recurso que quieras consultar.</p></div>
+    <form id="reading-form" class="stacked-form">
+      <input type="hidden" name="id">
+      <label for="reading-title-input">Título</label><input id="reading-title-input" name="title" maxlength="200" required placeholder="Ej. Artículo de investigación">
+      <label for="reading-url-input">Enlace <span class="label-hint">opcional</span></label><input id="reading-url-input" name="url" type="url" maxlength="1000" placeholder="https://…">
+      <label for="reading-tags-input">Etiquetas <span class="label-hint">separadas por comas</span></label><input id="reading-tags-input" name="tags" maxlength="400" placeholder="historia, ensayo">
+      <label for="reading-project-input">Vincular a un proyecto <span class="label-hint">opcional</span></label><select id="reading-project-input" name="projectId"><option value="">Sin proyecto vinculado</option></select>
+      <p class="form-message" id="reading-form-message" role="status" aria-live="polite" hidden></p>
+      <div class="dialog-actions"><button class="button button-outline" type="button" data-action="close-dialog">Cancelar</button><button class="button button-primary" type="submit"><span class="button-label">Guardar lectura</span><span class="button-spinner" aria-hidden="true"></span></button></div>
+    </form>
+  </dialog>
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+</body>
+</html>

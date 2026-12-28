@@ -5,7 +5,7 @@ const { createApp } = require('../backend/app');
 
 const sessionSecret = 'test-secret-with-more-than-thirty-two-bytes';
 
-function createDatabase({ ownsProject = false } = {}) {
+function createDatabase({ ownsProject = false, projectUpdateAffected = 0 } = {}) {
   const calls = [];
   return {
     calls,
@@ -26,8 +26,15 @@ function createDatabase({ ownsProject = false } = {}) {
         }], []];
       }
       if (sql.includes('SELECT id, title, url, project_id AS projectId')) return [[], []];
+      if (sql.includes('COALESCE(SUM(status <>')) {
+        return [[{ upcoming: 13, overdue: 4 }], []];
+      }
+      if (sql.includes('SELECT status, COUNT(*)')) return [[{ status: 'pending', count: '2' }], []];
+      if (sql.includes("DATE_FORMAT(due_date, '%Y-%m')")) return [[{ month: '2026-12', count: '3' }], []];
+      if (sql.includes('COALESCE(NULLIF(course')) return [[{ course: 'Cálculo', count: '3' }], []];
+      if (sql.includes('SELECT is_read AS isRead')) return [[{ isRead: 0, count: '2' }], []];
       if (sql.includes('UPDATE app_projects')) {
-        return [{ affectedRows: 0 }, []];
+        return [{ affectedRows: projectUpdateAffected }, []];
       }
       return [{ insertId: 22, affectedRows: 1 }, []];
     }
@@ -158,4 +165,57 @@ test('creates projects and readings, updates read state, and deletes only scoped
   const deleteQuery = db.calls.find(call => call.sql.includes('DELETE FROM app_readings'));
   assert.match(deleteQuery.sql, /WHERE id = \? AND user_id = \?/);
   assert.deepEqual(deleteQuery.values, ['22', '7']);
+});
+
+test('dashboard due totals and analytics are computed only from the current user data', async () => {
+  const db = createDatabase();
+  const app = createApp({ db, sessionSecret, production: false });
+  const { agent } = await authenticatedAgent(app);
+
+  const dashboard = await agent.get('/api/dashboard');
+  assert.equal(dashboard.status, 200);
+  assert.deepEqual(dashboard.body.dueSummary, { upcoming: 13, overdue: 4 });
+
+  const analytics = await agent.get('/api/analytics');
+  assert.equal(analytics.status, 200);
+  assert.deepEqual(analytics.body.projectsByStatus, [{ status: 'pending', count: 2 }]);
+  assert.deepEqual(analytics.body.deliveriesByMonth, [{ month: '2026-12', count: 3 }]);
+  assert.ok(db.calls.filter(call => call.sql.includes('FROM app_')).every(call => call.values[0] === '7'));
+});
+
+test('updates a project and a reading while preserving owner scoping', async () => {
+  const db = createDatabase({ projectUpdateAffected: 1 });
+  const app = createApp({ db, sessionSecret, production: false });
+  const { agent, csrfToken } = await authenticatedAgent(app);
+
+  const project = await agent
+    .put('/api/projects/18')
+    .set('x-csrf-token', csrfToken)
+    .send({
+      title: 'Trabajo revisado',
+      course: 'Cálculo',
+      dueDate: '2026-12-30',
+      priority: 'low',
+      status: 'delivered'
+    });
+  assert.equal(project.status, 200);
+  assert.equal(project.body.title, 'Trabajo revisado');
+  const projectQuery = db.calls.find(call => call.sql.includes('UPDATE app_projects'));
+  assert.deepEqual(projectQuery.values.slice(-2), ['18', '7']);
+
+  const reading = await agent
+    .put('/api/readings/22')
+    .set('x-csrf-token', csrfToken)
+    .send({ title: 'Capítulo revisado', tags: ['curso'], url: null, projectId: null });
+  assert.equal(reading.status, 200);
+  assert.equal(reading.body.title, 'Capítulo revisado');
+  const readingQuery = db.calls.find(call => call.sql.includes('UPDATE app_readings'));
+  assert.deepEqual(readingQuery.values.slice(-2), ['22', '7']);
+
+  const removedProject = await agent
+    .delete('/api/projects/18')
+    .set('x-csrf-token', csrfToken);
+  assert.equal(removedProject.status, 204);
+  const deleteQuery = db.calls.find(call => call.sql.includes('DELETE FROM app_projects'));
+  assert.deepEqual(deleteQuery.values, ['18', '7']);
 });
