@@ -5,6 +5,7 @@ const helmet = require('helmet');
 const { csrfToken, requireCsrf } = require('./middleware/csrf');
 const { requireAuth } = require('./middleware/requireAuth');
 const authController = require('./controllers/authController');
+const apiRoutes = require('./routes/api');
 
 function createApp({ db, sessionSecret, production = process.env.NODE_ENV === 'production' }) {
   if (!db || typeof db.execute !== 'function') {
@@ -53,6 +54,7 @@ function createApp({ db, sessionSecret, production = process.env.NODE_ENV === 'p
   app.post('/api/auth/login', requireCsrf, authController.login);
   app.get('/api/auth/me', requireAuth, authController.currentUser);
   app.post('/api/auth/logout', requireAuth, requireCsrf, authController.logout);
+  app.use('/api', apiRoutes);
 
   app.use(express.static(path.join(__dirname, '..', 'public'), {
     index: 'index.html',

@@ -24,6 +24,8 @@ function createDatabasePool(env = process.env) {
     queueLimit: 0,
     connectTimeout: 10000,
     timezone: 'Z',
+    supportBigNumbers: true,
+    bigNumberStrings: true,
     ssl: {
       minVersion: 'TLSv1.2',
       rejectUnauthorized: true
