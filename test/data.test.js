@@ -36,6 +36,8 @@ function createDatabase({ ownsProject = false, projectUpdateAffected = 0 } = {})
       if (sql.includes('UPDATE app_projects')) {
         return [{ affectedRows: projectUpdateAffected }, []];
       }
+      if (sql.includes('UPDATE app_users SET')) return [{ affectedRows: 0 }, []];
+      if (sql.includes('SELECT id FROM app_users')) return [[{ id: '7' }], []];
       return [{ insertId: 22, affectedRows: 1 }, []];
     }
   };
@@ -218,4 +220,24 @@ test('updates a project and a reading while preserving owner scoping', async () 
   assert.equal(removedProject.status, 204);
   const deleteQuery = db.calls.find(call => call.sql.includes('DELETE FROM app_projects'));
   assert.deepEqual(deleteQuery.values, ['18', '7']);
+});
+
+test('accepts a profile update when the submitted values are unchanged', async () => {
+  const db = createDatabase();
+  const app = createApp({ db, sessionSecret, production: false });
+  const { agent, csrfToken } = await authenticatedAgent(app);
+
+  const response = await agent
+    .put('/api/profile')
+    .set('x-csrf-token', csrfToken)
+    .send({ name: 'Ana', email: 'ana@example.test' });
+
+  assert.equal(response.status, 200);
+  assert.deepEqual(response.body.user, {
+    id: '7',
+    name: 'Ana',
+    email: 'ana@example.test'
+  });
+  const updateQuery = db.calls.find(call => call.sql.includes('UPDATE app_users SET'));
+  assert.deepEqual(updateQuery.values, ['Ana', 'ana@example.test', '7']);
 });

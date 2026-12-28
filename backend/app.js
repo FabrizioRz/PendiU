@@ -7,7 +7,7 @@ const { requireAuth } = require('./middleware/requireAuth');
 const authController = require('./controllers/authController');
 const apiRoutes = require('./routes/api');
 
-function createApp({ db, sessionSecret, production = process.env.NODE_ENV === 'production' }) {
+function createApp({ db, sessionSecret, production = process.env.NODE_ENV === 'production', expressApp }) {
   if (!db || typeof db.execute !== 'function') {
     throw new Error('A database connection is required');
   }
@@ -15,7 +15,7 @@ function createApp({ db, sessionSecret, production = process.env.NODE_ENV === 'p
     throw new Error('SESSION_SECRET must contain at least 32 bytes');
   }
 
-  const app = express();
+  const app = expressApp || express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
   app.locals.db = db;
